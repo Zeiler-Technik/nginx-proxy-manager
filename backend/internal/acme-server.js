@@ -348,14 +348,22 @@ const internalAcmeServer = {
 						}
 					});
 					res.on("end", () => {
+						// Only echo the text of real ACME problem documents (RFC 8555 section 6.7),
+						// never arbitrary response bodies
 						let detail = "";
-						try {
-							const problem = JSON.parse(errBody);
-							if (typeof problem?.detail === "string") {
-								detail = `: ${problem.detail.slice(0, 300)}`;
+						const contentType = `${res.headers["content-type"] || ""}`.toLowerCase();
+						if (contentType.startsWith("application/problem+json")) {
+							try {
+								const problem = JSON.parse(errBody);
+								if (typeof problem?.detail === "string") {
+									detail = `: ${[...problem.detail]
+										.map((ch) => (ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127 ? " " : ch))
+										.join("")
+										.slice(0, 300)}`;
+								}
+							} catch {
+								// not a valid problem document
 							}
-						} catch {
-							// not an ACME problem document
 						}
 						reject(new Error(`The server answered with HTTP ${res.statusCode}${detail}`));
 					});
