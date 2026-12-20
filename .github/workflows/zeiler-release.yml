@@ -69,7 +69,27 @@ jobs:
           BASE="$(git merge-base origin/zeiler upstream/develop)"
           BRANCH="release/${TAG}-acme"
           git checkout -B "$BRANCH" "$TAG"
-          git cherry-pick "${BASE}..origin/zeiler"
+          # Only one kind of conflict is resolved automatically: a locale file that exists on
+          # develop but not yet in the release (translation added after the release) is dropped.
+          # Every other conflict fails the run and nothing is published.
+          if ! git cherry-pick "${BASE}..origin/zeiler"; then
+            while true; do
+              UNMERGED="$(git diff --name-only --diff-filter=U)"
+              if [ -z "$UNMERGED" ]; then
+                echo "::error::cherry-pick stopped without conflicts"; exit 1
+              fi
+              for f in $UNMERGED; do
+                st="$(git status --porcelain -- "$f" | cut -c1-2)"
+                if [ "$st" = "DU" ] && [[ "$f" == frontend/src/locale/src/*.json ]]; then
+                  git rm -q "$f"
+                  echo "Dropped $f (locale not part of ${TAG})"
+                else
+                  echo "::error::Conflict in $f ($st) - Zeiler commits need to be rebased manually"; exit 1
+                fi
+              done
+              if GIT_EDITOR=true git cherry-pick --continue; then break; fi
+            done
+          fi
           git push --force origin "$BRANCH"
           echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
 
