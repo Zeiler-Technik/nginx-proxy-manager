@@ -143,7 +143,7 @@ const internalHost = {
 	cleanAllRowsCertificateMeta: (rows) => {
 		rows.map((_, idx) => {
 			if (typeof rows[idx].certificate !== "undefined" && rows[idx].certificate) {
-				rows[idx].certificate.meta = {};
+				rows[idx].certificate.meta = hostCertificateMeta(rows[idx].certificate.meta);
 			}
 			return true;
 		});
