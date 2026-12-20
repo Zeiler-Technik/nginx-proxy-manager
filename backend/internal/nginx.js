@@ -4,11 +4,17 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import _ from "lodash";
 import errs from "../lib/error.js";
-import { assertAccessListRenderable, assertHostRenderable, isTokenSafe, unsafeValueError } from "../lib/nginx-values.js";
+import {
+	assertAccessListRenderable,
+	assertHostRenderable,
+	isTokenSafe,
+	unsafeValueError,
+} from "../lib/nginx-values.js";
 import utils from "../lib/utils.js";
 import { debug, nginx as logger } from "../logger.js";
 import accessListModel from "../models/access_list.js";
 import certificateModel from "../models/certificate.js";
+import { http3Enabled } from "../lib/http3.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -315,8 +321,9 @@ const internalNginx = {
 				locationsPromise = Promise.resolve();
 			}
 
-			// Set the IPv6 setting for the host
+			// Set the IPv6 and HTTP/3 settings for the host
 			host.ipv6 = internalNginx.ipv6Enabled();
+			host.http3 = internalNginx.http3Enabled();
 
 			locationsPromise
 				.then(() => {
@@ -563,6 +570,11 @@ const internalNginx = {
 	/**
 	 * @returns {boolean}
 	 */
+	/**
+	 * @returns {boolean}
+	 */
+	http3Enabled: () => http3Enabled(),
+
 	ipv6Enabled: () => {
 		if (typeof process.env.DISABLE_IPV6 !== "undefined") {
 			const disabled = process.env.DISABLE_IPV6.toLowerCase();
