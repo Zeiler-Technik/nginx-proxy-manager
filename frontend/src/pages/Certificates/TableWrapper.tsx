@@ -5,16 +5,10 @@ import { deleteCertificate, downloadCertificate } from "src/api/backend";
 import { Button, HasPermission, LoadingPage } from "src/components";
 import { useCertificates } from "src/hooks";
 import { T } from "src/locale";
-import {
-	showCustomCertificateModal,
-	showDeleteConfirmModal,
-	showDNSCertificateModal,
-	showHelpModal,
-	showHTTPCertificateModal,
-	showRenewCertificateModal,
-} from "src/modals";
+import { showDeleteConfirmModal, showHelpModal, showRenewCertificateModal } from "src/modals";
 import { CERTIFICATES, MANAGE } from "src/modules/Permissions";
 import { showError, showObjectSuccess } from "src/notifications";
+import AddCertificateMenu from "./AddCertificateMenu";
 import Table from "./Table";
 
 export default function TableWrapper() {
@@ -100,39 +94,7 @@ export default function TableWrapper() {
 											>
 												<T id="object.add" tData={{ object: "certificate" }} />
 											</button>
-											<div className="dropdown-menu">
-												<a
-													className="dropdown-item"
-													href="#"
-													onClick={(e) => {
-														e.preventDefault();
-														showHTTPCertificateModal();
-													}}
-												>
-													<T id="lets-encrypt-via-http" />
-												</a>
-												<a
-													className="dropdown-item"
-													href="#"
-													onClick={(e) => {
-														e.preventDefault();
-														showDNSCertificateModal();
-													}}
-												>
-													<T id="lets-encrypt-via-dns" />
-												</a>
-												<div className="dropdown-divider" />
-												<a
-													className="dropdown-item"
-													href="#"
-													onClick={(e) => {
-														e.preventDefault();
-														showCustomCertificateModal();
-													}}
-												>
-													<T id="certificates.custom" />
-												</a>
-											</div>
+											<AddCertificateMenu />
 										</div>
 									) : null}
 								</HasPermission>

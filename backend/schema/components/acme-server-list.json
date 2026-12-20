@@ -1,0 +1,7 @@
+{
+	"type": "array",
+	"description": "Custom ACME server list",
+	"items": {
+		"$ref": "./acme-server-object.json"
+	}
+}

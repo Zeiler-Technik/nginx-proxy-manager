@@ -98,6 +98,105 @@
 	"access-lists": {
 		"defaultMessage": "Juurdepääsuloendid"
 	},
+	"acme-server": {
+		"defaultMessage": "ACME-server"
+	},
+	"acme-servers": {
+		"defaultMessage": "ACME-serverid"
+	},
+	"acme-servers.ca-bundle": {
+		"defaultMessage": "Usaldatud juur-CA (PEM)"
+	},
+	"acme-servers.ca-bundle.description": {
+		"defaultMessage": "Vajalik, kui ACME-server kasutab privaatse CA sertifikaati. Kasutatakse ainult selle serveriga suhtlemisel."
+	},
+	"acme-servers.delete.content": {
+		"defaultMessage": "Kas kustutada ACME-server „{name}“? Seda kasutab {count, plural, =0 {mitte ükski sertifikaat} one {# sertifikaat} other {# sertifikaati}}; kasutuses olevaid servereid ei saa kustutada."
+	},
+	"acme-servers.description": {
+		"defaultMessage": "Täiendavad ACME v2 sertifitseerimiskeskused. Iga server lisab uutele sertifikaatidele valikud „HTTP kaudu“ ja „DNS-i kaudu“. Let's Encrypt jääb kättesaadavaks ega muutu."
+	},
+	"acme-servers.directory-url": {
+		"defaultMessage": "ACME kataloogi URL"
+	},
+	"acme-servers.directory-url.invalid": {
+		"defaultMessage": "Sisesta kehtiv http(s) URL"
+	},
+	"acme-servers.directory-url.required": {
+		"defaultMessage": "Kataloogi URL on kohustuslik"
+	},
+	"acme-servers.dns-hint": {
+		"defaultMessage": "CA kontrollib TXT-kirjet _acme-challenge oma DNS-lahendajate kaudu."
+	},
+	"acme-servers.eab": {
+		"defaultMessage": "Kontoseos"
+	},
+	"acme-servers.eab-hmac-key": {
+		"defaultMessage": "EAB HMAC-võti"
+	},
+	"acme-servers.eab-hmac-key.clear": {
+		"defaultMessage": "Eemalda salvestatud EAB HMAC-võti"
+	},
+	"acme-servers.eab-hmac-key.unchanged": {
+		"defaultMessage": "•••••••• (muutmata)"
+	},
+	"acme-servers.eab-kid": {
+		"defaultMessage": "EAB võtme ID"
+	},
+	"acme-servers.eab.none": {
+		"defaultMessage": "Puudub"
+	},
+	"acme-servers.empty": {
+		"defaultMessage": "ACME-servereid pole veel lisatud. Sertifikaatide taotlemisel pakutakse ainult Let's Encrypti."
+	},
+	"acme-servers.http-hint": {
+		"defaultMessage": "CA laadib oma võrgust aadressi http://[domain]/.well-known/acme-challenge/…, seega peab selle hosti port 80 olema CA-le kättesaadav."
+	},
+	"acme-servers.issued-by": {
+		"defaultMessage": "Väljastaja {name}:"
+	},
+	"acme-servers.manage": {
+		"defaultMessage": "Halda ACME-servereid…"
+	},
+	"acme-servers.name.description": {
+		"defaultMessage": "Kuvatakse menüüs „Lisa sertifikaat“ ja väljastajana."
+	},
+	"acme-servers.request.title": {
+		"defaultMessage": "Taotle uus sertifikaat serverist {name}"
+	},
+	"acme-servers.test": {
+		"defaultMessage": "Testi ühendust"
+	},
+	"acme-servers.test.eab-missing": {
+		"defaultMessage": "Server nõuab välist kontoseost (EAB), kuid EAB võtme ID või HMAC-võti puudub."
+	},
+	"acme-servers.test.eab-required": {
+		"defaultMessage": "Server nõuab välist kontoseost (EAB)."
+	},
+	"acme-servers.test.failed": {
+		"defaultMessage": "ACME kataloogi ei õnnestunud laadida."
+	},
+	"acme-servers.test.ok": {
+		"defaultMessage": "Kataloog on kättesaadav, newAccount, newNonce ja newOrder on olemas."
+	},
+	"acme-servers.trusted-root": {
+		"defaultMessage": "Usaldusankur"
+	},
+	"acme-servers.trusted-root.custom": {
+		"defaultMessage": "Oma juur-CA"
+	},
+	"acme-servers.trusted-root.system": {
+		"defaultMessage": "Süsteemi usaldus"
+	},
+	"acme-servers.unknown": {
+		"defaultMessage": "ACME-server #{id}"
+	},
+	"acme-servers.via-dns": {
+		"defaultMessage": "{name} DNS-i kaudu"
+	},
+	"acme-servers.via-http": {
+		"defaultMessage": "{name} HTTP kaudu"
+	},
 	"action.add": {
 		"defaultMessage": "Lisa"
 	},
@@ -259,6 +358,9 @@
 	},
 	"column.access": {
 		"defaultMessage": "Juurdepääs"
+	},
+	"column.actions": {
+		"defaultMessage": "Toimingud"
 	},
 	"column.authorization": {
 		"defaultMessage": "Autentimine"
@@ -628,6 +730,9 @@
 	},
 	"online": {
 		"defaultMessage": "Töös"
+	},
+	"optional": {
+		"defaultMessage": "valikuline"
 	},
 	"options": {
 		"defaultMessage": "Valikud"

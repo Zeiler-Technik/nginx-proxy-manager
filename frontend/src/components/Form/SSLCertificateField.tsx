@@ -3,11 +3,14 @@ import { Field, useFormikContext } from "formik";
 import Select, { type ActionMeta, components, type OptionProps } from "react-select";
 import type { Certificate } from "src/api/backend";
 import { useLocaleState } from "src/context";
-import { useCertificates } from "src/hooks";
+import { useAcmeServers, useCertificates } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 
+// "new" requests a Let's Encrypt certificate, "new:<id>" one from that ACME server
+const NEW_ACME_PREFIX = "new:";
+
 interface CertOption {
-	readonly value: number | "new";
+	readonly value: number | string;
 	readonly label: string;
 	readonly subLabel: string;
 	readonly icon: React.ReactNode;
@@ -44,11 +47,18 @@ export function SSLCertificateField({
 }: Props) {
 	const { locale } = useLocaleState();
 	const { isLoading, isError, error, data } = useCertificates();
+	const { data: acmeServers } = useAcmeServers({ enabled: !!allowNew || !!data?.length });
 	const { values, setFieldValue } = useFormikContext();
 	const v: any = values || {};
 
 	const handleChange = (newValue: any, _actionMeta: ActionMeta<CertOption>) => {
-		setFieldValue(name, newValue?.value);
+		const selected = newValue?.value;
+		const isNewFromAcmeServer = typeof selected === "string" && selected.startsWith(NEW_ACME_PREFIX);
+		setFieldValue(name, isNewFromAcmeServer ? "new" : selected);
+		setFieldValue(
+			"meta.acmeServerId",
+			isNewFromAcmeServer ? Number.parseInt(selected.slice(NEW_ACME_PREFIX.length), 10) : undefined,
+		);
 		const {
 			sslForced,
 			http2Support,
@@ -65,7 +75,7 @@ export function SSLCertificateField({
 			hstsEnabled && setFieldValue("hstsEnabled", false);
 			hstsSubdomains && setFieldValue("hstsSubdomains", false);
 		}
-		if (newValue?.value !== "new") {
+		if (selected !== "new" && !isNewFromAcmeServer) {
 			dnsChallenge && setFieldValue("dnsChallenge", undefined);
 			dnsProvider && setFieldValue("dnsProvider", undefined);
 			dnsProviderCredentials && setFieldValue("dnsProviderCredentials", undefined);
@@ -73,22 +83,45 @@ export function SSLCertificateField({
 		}
 	};
 
+	const issuerName = (cert: Certificate) => {
+		if (cert.provider !== "letsencrypt") {
+			return cert.provider;
+		}
+		const acmeServerId = cert.meta?.acmeServerId;
+		if (acmeServerId) {
+			return (
+				acmeServers?.find((server) => server.id === acmeServerId)?.name ??
+				intl.formatMessage({ id: "acme-servers.unknown" }, { id: acmeServerId })
+			);
+		}
+		return intl.formatMessage({ id: "lets-encrypt" });
+	};
+
 	const options: CertOption[] =
 		data?.map((cert: Certificate) => ({
 			value: cert.id,
 			label: cert.niceName,
-			subLabel: `${cert.provider === "letsencrypt" ? intl.formatMessage({ id: "lets-encrypt" }) : cert.provider} — ${intl.formatMessage({ id: "expires.on" }, { date: cert.expiresOn ? formatDateTime(cert.expiresOn, locale) : "N/A" })}`,
+			subLabel: `${issuerName(cert)} — ${intl.formatMessage({ id: "expires.on" }, { date: cert.expiresOn ? formatDateTime(cert.expiresOn, locale) : "N/A" })}`,
 			icon: <IconShield size={14} className="text-pink" />,
 		})) || [];
 
-	// Prepend the Add New option
+	// Prepend the Add New options: one per ACME server, Let's Encrypt first
 	if (allowNew) {
-		options?.unshift({
-			value: "new",
-			label: intl.formatMessage({ id: "certificates.request.title" }),
-			subLabel: intl.formatMessage({ id: "certificates.request.subtitle" }),
-			icon: <IconShield size={14} className="text-lime" />,
-		});
+		const newOptions: CertOption[] = [
+			{
+				value: "new",
+				label: intl.formatMessage({ id: "certificates.request.title" }),
+				subLabel: intl.formatMessage({ id: "certificates.request.subtitle" }),
+				icon: <IconShield size={14} className="text-lime" />,
+			},
+			...(acmeServers ?? []).map((server) => ({
+				value: `${NEW_ACME_PREFIX}${server.id}`,
+				label: intl.formatMessage({ id: "acme-servers.request.title" }, { name: server.name }),
+				subLabel: server.directoryUrl,
+				icon: <IconShield size={14} className="text-purple" />,
+			})),
+		];
+		options.unshift(...newOptions);
 	}
 
 	// Prepend the None option
@@ -116,7 +149,15 @@ export function SSLCertificateField({
 						<Select
 							className="react-select-container"
 							classNamePrefix="react-select"
-							defaultValue={options.find((o) => o.value === field.value) || options[0]}
+							defaultValue={
+								options.find(
+									(o) =>
+										o.value ===
+										(field.value === "new" && v?.meta?.acmeServerId
+											? `${NEW_ACME_PREFIX}${v.meta.acmeServerId}`
+											: field.value),
+								) || options[0]
+							}
 							options={options}
 							components={{ Option }}
 							styles={{

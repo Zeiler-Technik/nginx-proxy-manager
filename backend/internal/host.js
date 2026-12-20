@@ -1,4 +1,5 @@
 import _ from "lodash";
+import { takeAcmeServerId } from "../lib/acme-server-helpers.js";
 import errs from "../lib/error.js";
 import { castJsonIfNeed } from "../lib/helpers.js";
 import deadHostModel from "../models/dead_host.js";
@@ -149,6 +150,16 @@ const internalHost = {
 
 		return rows;
 	},
+
+	/**
+	 * Removes meta.acme_server_id from a host payload and returns it. The value only selects
+	 * the ACME server for a certificate requested together with the host ("new"); it is not
+	 * stored on the host, so a later "new" request can't pick up a stale server.
+	 *
+	 * @param   {Object}  data  host payload, modified in place
+	 * @returns {Number|null}
+	 */
+	takeAcmeServerId: (data) => takeAcmeServerId(data),
 
 	/**
 	 * used by the get/update functions of hosts, this removes the certificate meta if present

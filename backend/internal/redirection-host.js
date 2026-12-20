@@ -21,6 +21,7 @@ const internalRedirectionHost = {
 	create: (access, data) => {
 		let thisData = data || {};
 		const createCertificate = thisData.certificate_id === "new";
+		const acmeServerId = internalHost.takeAcmeServerId(thisData);
 
 		if (createCertificate) {
 			delete thisData.certificate_id;
@@ -72,7 +73,7 @@ const internalRedirectionHost = {
 			.then((row) => {
 				if (createCertificate) {
 					return internalCertificate
-						.createQuickCertificate(access, thisData)
+						.createQuickCertificate(access, { ...thisData, acme_server_id: acmeServerId })
 						.then((cert) => {
 							// Update host with cert id and re-apply the originally submitted
 							// SSL toggles, now that a real certificate exists for them to
@@ -131,6 +132,7 @@ const internalRedirectionHost = {
 	update: (access, data) => {
 		let thisData = data || {};
 		const createCertificate = thisData.certificate_id === "new";
+		const acmeServerId = internalHost.takeAcmeServerId(thisData);
 
 		if (createCertificate) {
 			delete thisData.certificate_id;
@@ -179,6 +181,7 @@ const internalRedirectionHost = {
 						.createQuickCertificate(access, {
 							domain_names: thisData.domain_names || row.domain_names,
 							meta: _.assign({}, row.meta, thisData.meta),
+							acme_server_id: acmeServerId,
 						})
 						.then((cert) => {
 							// update host with cert id

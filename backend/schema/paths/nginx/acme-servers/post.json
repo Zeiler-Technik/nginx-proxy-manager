@@ -1,0 +1,95 @@
+{
+	"operationId": "createAcmeServer",
+	"summary": "Create a custom ACME server",
+	"tags": ["acme-servers"],
+	"security": [
+		{
+			"bearerAuth": ["admin"]
+		}
+	],
+	"requestBody": {
+		"description": "ACME Server Payload",
+		"required": true,
+		"content": {
+			"application/json": {
+				"schema": {
+					"type": "object",
+					"additionalProperties": false,
+					"required": ["name", "directory_url"],
+					"properties": {
+						"name": {
+							"$ref": "../../../components/acme-server-object.json#/properties/name"
+						},
+						"directory_url": {
+							"$ref": "../../../components/acme-server-object.json#/properties/directory_url"
+						},
+						"eab_kid": {
+							"$ref": "../../../components/acme-server-object.json#/properties/eab_kid"
+						},
+						"eab_hmac_key": {
+							"type": ["string", "null"],
+							"description": "External Account Binding HMAC key (base64url). Write only.",
+							"example": "c2VjcmV0"
+						},
+						"ca_bundle": {
+							"$ref": "../../../components/acme-server-object.json#/properties/ca_bundle"
+						}
+					}
+				},
+				"example": {
+					"name": "Internal PKI",
+					"directory_url": "https://ca.example.com/acme/directory",
+					"eab_kid": "kid_123",
+					"eab_hmac_key": "c2VjcmV0"
+				}
+			}
+		}
+	},
+	"responses": {
+		"201": {
+			"description": "201 response",
+			"content": {
+				"application/json": {
+					"examples": {
+						"default": {
+							"value": {
+								"id": 1,
+								"created_on": "2026-12-20T12:00:00.000Z",
+								"modified_on": "2026-12-20T12:00:00.000Z",
+								"name": "Internal PKI",
+								"directory_url": "https://ca.example.com/acme/directory",
+								"eab_kid": "kid_123",
+								"has_eab_hmac_key": true,
+								"ca_bundle": null,
+								"certificate_count": 0
+							}
+						}
+					},
+					"schema": {
+						"$ref": "../../../components/acme-server-object.json"
+					}
+				}
+			}
+		},
+		"400": {
+			"description": "400 response",
+			"content": {
+				"application/json": {
+					"examples": {
+						"default": {
+							"value": {
+								"error": {
+									"code": 400,
+									"message": "ACME Directory URL must use https://"
+								}
+							}
+						}
+					},
+					"schema": {
+						"$ref": "../../../components/error.json"
+					}
+				}
+			}
+		}
+	}
+}

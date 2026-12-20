@@ -1,6 +1,7 @@
 import cn from "classnames";
 import { Field, useFormikContext } from "formik";
-import { DNSProviderFields, DomainNamesField } from "src/components";
+import { AcmeServerNotice, DNSProviderFields, DomainNamesField } from "src/components";
+import { useAcmeServers } from "src/hooks";
 import { T } from "src/locale";
 
 interface Props {
@@ -23,7 +24,10 @@ export function SSLOptionsFields({
 	const newCertificate = v?.certificateId === "new";
 	const hasCertificate = newCertificate || (v?.certificateId && v?.certificateId > 0);
 	const { sslForced, http2Support, hstsEnabled, hstsSubdomains, trustForwardedProto, meta } = v;
-	const { dnsChallenge } = meta || {};
+	const { dnsChallenge, acmeServerId } = meta || {};
+	const { data: acmeServers } = useAcmeServers({ enabled: newCertificate && !!acmeServerId });
+	const acmeServer =
+		newCertificate && acmeServerId ? acmeServers?.find((server) => server.id === acmeServerId) : undefined;
 
 	if (forceDNSForNew && newCertificate && !dnsChallenge) {
 		setFieldValue("meta.dnsChallenge", true);
@@ -157,6 +161,7 @@ export function SSLOptionsFields({
 			{forHttp ? getHttpOptions() : null}
 			{newCertificate ? (
 				<>
+					{acmeServer ? <AcmeServerNotice server={acmeServer} dnsChallenge={!!dnsChallenge} /> : null}
 					<Field name="meta.dnsChallenge">
 						{({ field }: any) => (
 							<label className="form-check form-switch mt-1">

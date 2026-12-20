@@ -98,6 +98,105 @@
 	"access-lists": {
 		"defaultMessage": "Zugriffslisten"
 	},
+	"acme-server": {
+		"defaultMessage": "ACME-Server"
+	},
+	"acme-servers": {
+		"defaultMessage": "ACME-Server"
+	},
+	"acme-servers.ca-bundle": {
+		"defaultMessage": "Vertrauenswürdige Root-CA (PEM)"
+	},
+	"acme-servers.ca-bundle.description": {
+		"defaultMessage": "Nötig, wenn der ACME-Server ein Zertifikat einer privaten CA nutzt. Wird nur für die Verbindung zu diesem Server verwendet."
+	},
+	"acme-servers.delete.content": {
+		"defaultMessage": "ACME-Server „{name}“ löschen? Er wird von {count, plural, =0 {keinem Zertifikat} one {# Zertifikat} other {# Zertifikaten}} verwendet; Server, die noch verwendet werden, können nicht gelöscht werden."
+	},
+	"acme-servers.description": {
+		"defaultMessage": "Zusätzliche Zertifizierungsstellen mit ACME v2. Jeder Server ergänzt die Optionen „über HTTP“ und „über DNS“ für neue Zertifikate. Let's Encrypt bleibt verfügbar und unverändert."
+	},
+	"acme-servers.directory-url": {
+		"defaultMessage": "ACME-Directory-URL"
+	},
+	"acme-servers.directory-url.invalid": {
+		"defaultMessage": "Bitte eine gültige https-URL eingeben"
+	},
+	"acme-servers.directory-url.required": {
+		"defaultMessage": "Die Directory-URL ist erforderlich"
+	},
+	"acme-servers.dns-hint": {
+		"defaultMessage": "Die CA prüft den TXT-Eintrag _acme-challenge über ihre eigenen DNS-Resolver."
+	},
+	"acme-servers.eab": {
+		"defaultMessage": "Kontobindung"
+	},
+	"acme-servers.eab-hmac-key": {
+		"defaultMessage": "EAB-HMAC-Schlüssel"
+	},
+	"acme-servers.eab-hmac-key.clear": {
+		"defaultMessage": "Gespeicherten EAB-HMAC-Schlüssel entfernen"
+	},
+	"acme-servers.eab-hmac-key.unchanged": {
+		"defaultMessage": "•••••••• (unverändert)"
+	},
+	"acme-servers.eab-kid": {
+		"defaultMessage": "EAB-Key-ID"
+	},
+	"acme-servers.eab.none": {
+		"defaultMessage": "Keine"
+	},
+	"acme-servers.empty": {
+		"defaultMessage": "Noch keine ACME-Server angelegt. Für neue Zertifikate steht nur Let's Encrypt zur Auswahl."
+	},
+	"acme-servers.http-hint": {
+		"defaultMessage": "Die CA ruft http://[domain]/.well-known/acme-challenge/… aus ihrem eigenen Netz ab; Port 80 dieses Hosts muss für die CA erreichbar sein."
+	},
+	"acme-servers.issued-by": {
+		"defaultMessage": "Ausgestellt von {name}:"
+	},
+	"acme-servers.manage": {
+		"defaultMessage": "ACME-Server verwalten…"
+	},
+	"acme-servers.name.description": {
+		"defaultMessage": "Wird im Menü „Zertifikat hinzufügen“ und als Aussteller angezeigt."
+	},
+	"acme-servers.request.title": {
+		"defaultMessage": "Neues Zertifikat von {name} anfordern"
+	},
+	"acme-servers.test": {
+		"defaultMessage": "Verbindung testen"
+	},
+	"acme-servers.test.eab-missing": {
+		"defaultMessage": "Der Server verlangt External Account Binding (EAB), aber EAB-Key-ID oder HMAC-Schlüssel fehlen."
+	},
+	"acme-servers.test.eab-required": {
+		"defaultMessage": "Der Server verlangt External Account Binding (EAB)."
+	},
+	"acme-servers.test.failed": {
+		"defaultMessage": "Das ACME-Directory konnte nicht geladen werden."
+	},
+	"acme-servers.test.ok": {
+		"defaultMessage": "Directory erreichbar, newAccount, newNonce und newOrder vorhanden."
+	},
+	"acme-servers.trusted-root": {
+		"defaultMessage": "Vertrauensanker"
+	},
+	"acme-servers.trusted-root.custom": {
+		"defaultMessage": "Eigene Root-CA"
+	},
+	"acme-servers.trusted-root.system": {
+		"defaultMessage": "System-Zertifikate"
+	},
+	"acme-servers.unknown": {
+		"defaultMessage": "ACME-Server #{id}"
+	},
+	"acme-servers.via-dns": {
+		"defaultMessage": "{name} über DNS"
+	},
+	"acme-servers.via-http": {
+		"defaultMessage": "{name} über HTTP"
+	},
 	"action.add": {
 		"defaultMessage": "Hinzufügen"
 	},
@@ -259,6 +358,9 @@
 	},
 	"column.access": {
 		"defaultMessage": "Zugriff"
+	},
+	"column.actions": {
+		"defaultMessage": "Aktionen"
 	},
 	"column.authorization": {
 		"defaultMessage": "Genehmigung"
@@ -625,6 +727,9 @@
 	},
 	"online": {
 		"defaultMessage": "Online"
+	},
+	"optional": {
+		"defaultMessage": "optional"
 	},
 	"options": {
 		"defaultMessage": "Optionen"

@@ -20,6 +20,7 @@ const internalStream = {
 	 */
 	create: (access, data) => {
 		const create_certificate = data.certificate_id === "new";
+		const acmeServerId = internalHost.takeAcmeServerId(data);
 
 		if (create_certificate) {
 			delete data.certificate_id;
@@ -44,7 +45,7 @@ const internalStream = {
 			.then((row) => {
 				if (create_certificate) {
 					return internalCertificate
-						.createQuickCertificate(access, data)
+						.createQuickCertificate(access, { ...data, acme_server_id: acmeServerId })
 						.then((cert) => {
 							// update host with cert id
 							return internalStream.update(access, {
@@ -95,6 +96,7 @@ const internalStream = {
 	update: (access, data) => {
 		let thisData = data;
 		const create_certificate = thisData.certificate_id === "new";
+		const acmeServerId = internalHost.takeAcmeServerId(thisData);
 
 		if (create_certificate) {
 			delete thisData.certificate_id;
@@ -119,6 +121,7 @@ const internalStream = {
 						.createQuickCertificate(access, {
 							domain_names: thisData.domain_names || row.domain_names,
 							meta: _.assign({}, row.meta, thisData.meta),
+							acme_server_id: acmeServerId,
 						})
 						.then((cert) => {
 							// update host with cert id

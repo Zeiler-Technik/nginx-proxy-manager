@@ -98,6 +98,105 @@
 	"access-lists": {
 		"defaultMessage": "Danh sách truy cập"
 	},
+	"acme-server": {
+		"defaultMessage": "Máy chủ ACME"
+	},
+	"acme-servers": {
+		"defaultMessage": "Các máy chủ ACME"
+	},
+	"acme-servers.ca-bundle": {
+		"defaultMessage": "CA gốc tin cậy (PEM)"
+	},
+	"acme-servers.ca-bundle.description": {
+		"defaultMessage": "Cần thiết khi máy chủ ACME dùng chứng chỉ từ CA riêng. Chỉ dùng khi kết nối tới máy chủ này."
+	},
+	"acme-servers.delete.content": {
+		"defaultMessage": "Xóa máy chủ ACME \"{name}\"? Máy chủ đang được dùng bởi {count, plural, other {# chứng chỉ}}; không thể xóa máy chủ còn đang được dùng."
+	},
+	"acme-servers.description": {
+		"defaultMessage": "Các tổ chức cấp chứng chỉ ACME v2 bổ sung. Mỗi máy chủ thêm tùy chọn \"qua HTTP\" và \"qua DNS\" cho chứng chỉ mới. Let's Encrypt vẫn khả dụng và không bị ảnh hưởng."
+	},
+	"acme-servers.directory-url": {
+		"defaultMessage": "URL thư mục ACME"
+	},
+	"acme-servers.directory-url.invalid": {
+		"defaultMessage": "Hãy nhập URL http(s) hợp lệ"
+	},
+	"acme-servers.directory-url.required": {
+		"defaultMessage": "URL thư mục là bắt buộc"
+	},
+	"acme-servers.dns-hint": {
+		"defaultMessage": "CA kiểm tra bản ghi TXT _acme-challenge qua các máy chủ phân giải DNS của mình."
+	},
+	"acme-servers.eab": {
+		"defaultMessage": "Liên kết tài khoản"
+	},
+	"acme-servers.eab-hmac-key": {
+		"defaultMessage": "Khóa HMAC EAB"
+	},
+	"acme-servers.eab-hmac-key.clear": {
+		"defaultMessage": "Xóa khóa HMAC EAB đã lưu"
+	},
+	"acme-servers.eab-hmac-key.unchanged": {
+		"defaultMessage": "•••••••• (không đổi)"
+	},
+	"acme-servers.eab-kid": {
+		"defaultMessage": "ID khóa EAB"
+	},
+	"acme-servers.eab.none": {
+		"defaultMessage": "Không có"
+	},
+	"acme-servers.empty": {
+		"defaultMessage": "Chưa có máy chủ ACME nào. Khi yêu cầu chứng chỉ chỉ có Let's Encrypt."
+	},
+	"acme-servers.http-hint": {
+		"defaultMessage": "CA tải http://[domain]/.well-known/acme-challenge/… từ mạng của mình, vì vậy cổng 80 của máy này phải truy cập được từ CA."
+	},
+	"acme-servers.issued-by": {
+		"defaultMessage": "Cấp bởi {name}:"
+	},
+	"acme-servers.manage": {
+		"defaultMessage": "Quản lý máy chủ ACME…"
+	},
+	"acme-servers.name.description": {
+		"defaultMessage": "Hiển thị trong menu Thêm chứng chỉ và làm tên đơn vị cấp."
+	},
+	"acme-servers.request.title": {
+		"defaultMessage": "Yêu cầu chứng chỉ mới từ {name}"
+	},
+	"acme-servers.test": {
+		"defaultMessage": "Kiểm tra kết nối"
+	},
+	"acme-servers.test.eab-missing": {
+		"defaultMessage": "Máy chủ yêu cầu liên kết tài khoản bên ngoài (EAB), nhưng thiếu ID khóa hoặc khóa HMAC EAB."
+	},
+	"acme-servers.test.eab-required": {
+		"defaultMessage": "Máy chủ yêu cầu liên kết tài khoản bên ngoài (EAB)."
+	},
+	"acme-servers.test.failed": {
+		"defaultMessage": "Không thể tải thư mục ACME."
+	},
+	"acme-servers.test.ok": {
+		"defaultMessage": "Thư mục truy cập được, có newAccount, newNonce và newOrder."
+	},
+	"acme-servers.trusted-root": {
+		"defaultMessage": "Gốc tin cậy"
+	},
+	"acme-servers.trusted-root.custom": {
+		"defaultMessage": "CA gốc riêng"
+	},
+	"acme-servers.trusted-root.system": {
+		"defaultMessage": "Tin cậy của hệ thống"
+	},
+	"acme-servers.unknown": {
+		"defaultMessage": "Máy chủ ACME #{id}"
+	},
+	"acme-servers.via-dns": {
+		"defaultMessage": "{name} qua DNS"
+	},
+	"acme-servers.via-http": {
+		"defaultMessage": "{name} qua HTTP"
+	},
 	"action.add": {
 		"defaultMessage": "Thêm"
 	},
@@ -259,6 +358,9 @@
 	},
 	"column.access": {
 		"defaultMessage": "Truy cập"
+	},
+	"column.actions": {
+		"defaultMessage": "Thao tác"
 	},
 	"column.authorization": {
 		"defaultMessage": "Xác thực"
@@ -628,6 +730,9 @@
 	},
 	"online": {
 		"defaultMessage": "Trực tuyến"
+	},
+	"optional": {
+		"defaultMessage": "tùy chọn"
 	},
 	"options": {
 		"defaultMessage": "Tùy chọn"

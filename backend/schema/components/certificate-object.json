@@ -76,6 +76,11 @@
 					"type": "string",
 					"enum": ["rsa", "ecdsa"],
 					"default": "rsa"
+				},
+				"acme_server_id": {
+					"type": "integer",
+					"minimum": 1,
+					"description": "Custom ACME server to issue from (provider letsencrypt only). Omit for Let's Encrypt."
 				}
 			},
 			"example": {
