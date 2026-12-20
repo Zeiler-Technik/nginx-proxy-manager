@@ -1,0 +1,32 @@
+# End-to-end test for custom ACME servers: Pebble (with EAB) issues certificates to NPM.
+# Started by run.sh, which provides NPM_IMAGE, E2E_WORK and E2E_API_PORT.
+services:
+  pebble:
+    image: ghcr.io/letsencrypt/pebble:latest
+    command: ["-config", "/e2e/pebble-config.json"]
+    environment:
+      PEBBLE_VA_NOSLEEP: "1"
+      PEBBLE_WFE_NONCEREJECT: "0"
+      PEBBLE_AUTHZREUSE: "0"
+    volumes:
+      - "${E2E_WORK}:/e2e:ro"
+    networks:
+      - e2e
+
+  npm:
+    image: "${NPM_IMAGE}"
+    environment:
+      INITIAL_ADMIN_EMAIL: admin@example.com
+      INITIAL_ADMIN_PASSWORD: e2e-changeme
+      DB_SQLITE_FILE: /data/database.sqlite
+      DISABLE_IPV6: "true"
+    ports:
+      - "127.0.0.1:${E2E_API_PORT}:81"
+    networks:
+      e2e:
+        aliases:
+          - app.e2e.test
+          - host.e2e.test
+
+networks:
+  e2e: {}
