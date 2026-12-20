@@ -20,6 +20,9 @@ services:
       INITIAL_ADMIN_PASSWORD: e2e-changeme
       DB_SQLITE_FILE: /data/database.sqlite
       DISABLE_IPV6: "true"
+    volumes:
+      - npm_data:/data
+      - npm_letsencrypt:/etc/letsencrypt
     ports:
       - "127.0.0.1:${E2E_API_PORT}:81"
     networks:
@@ -30,3 +33,7 @@ services:
 
 networks:
   e2e: {}
+
+volumes:
+  npm_data: {}
+  npm_letsencrypt: {}
