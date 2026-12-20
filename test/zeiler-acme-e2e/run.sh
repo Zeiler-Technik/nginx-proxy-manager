@@ -126,7 +126,7 @@ LIFETIME="$(jq '.meta.letsencrypt_certificate.dates.to - .meta.letsencrypt_certi
 step "Creating a proxy host that requests a new certificate from the ACME server"
 api POST /nginx/proxy-hosts "$(jq -n --argjson id "$SERVER_ID" \
 	'{domain_names: ["host.e2e.test"], forward_scheme: "http", forward_host: "127.0.0.1", forward_port: 81,
-	  certificate_id: "new", ssl_forced: false, meta: {acme_server_id: $id, dns_challenge: false}}')"
+	  certificate_id: "new", ssl_forced: false, hsts_enabled: true, meta: {acme_server_id: $id, dns_challenge: false}}')"
 expect_code 201
 HOST_CERT_ID="$(jq -r .certificate_id <<<"$BODY")"
 [ "$HOST_CERT_ID" -gt 0 ] 2>/dev/null || fail "proxy host has no certificate: $BODY"
@@ -152,6 +152,24 @@ for _ in $(seq 1 15); do
 	sleep 2
 done
 grep -q Pebble <<<"$SERVED_ISSUER" || fail "nginx does not serve the Pebble certificate (issuer: $SERVED_ISSUER)"
+
+step "HTTP/3: QUIC listener, Alt-Svc header (also with HSTS headers) and an h3 request"
+"${COMPOSE[@]}" exec -T npm nginx -t </dev/null 2>&1 | grep -q "test is successful" || fail "nginx -t failed"
+"${COMPOSE[@]}" exec -T npm sh -c "grep -Eq '^[[:space:]]*listen 443 quic;' /data/nginx/proxy_host/*.conf" </dev/null ||
+	fail "proxy host config has no active QUIC listener"
+"${COMPOSE[@]}" exec -T npm sh -c "awk 'NR>1 && \$2 ~ /:01BB\$/' /proc/net/udp /proc/net/udp6 | grep -q ." </dev/null ||
+	fail "nginx does not listen on UDP 443"
+HEADERS="$("${COMPOSE[@]}" exec -T npm curl -sk -D - -o /dev/null --resolve host.e2e.test:443:127.0.0.1 https://host.e2e.test/ </dev/null)"
+grep -qi '^alt-svc: h3=":443"' <<<"$HEADERS" || fail "Alt-Svc header missing: $HEADERS"
+grep -qi '^strict-transport-security:' <<<"$HEADERS" || fail "HSTS header missing (needed to prove Alt-Svc survives add_header): $HEADERS"
+if "${COMPOSE[@]}" exec -T npm sh -c 'curl -V | grep -qi "HTTP3"' </dev/null; then
+	H3="$("${COMPOSE[@]}" exec -T npm curl -sk --http3-only -o /dev/null -w '%{http_version}' \
+		--resolve host.e2e.test:443:127.0.0.1 https://host.e2e.test/ </dev/null || true)"
+	[ "$H3" = "3" ] || fail "HTTP/3 request failed (http_version=$H3)"
+	echo "h3 request ok"
+else
+	echo "curl in the image has no HTTP/3 support; h3 request skipped (listener and Alt-Svc checked)"
+fi
 
 step "Renewing the certificate"
 api POST "/nginx/certificates/$CERT_ID/renew"

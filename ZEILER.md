@@ -18,3 +18,22 @@ Image: `ghcr.io/zeiler-technik/nginx-proxy-manager:<version>-acme` (and `latest-
 
 Updating a server: change the version in the `image:` line of `docker-compose.yml`,
 then `docker compose pull && docker compose up -d`.
+
+## HTTP/3 (QUIC)
+
+Opt-in: set `ENABLE_HTTP3=true` and publish UDP 443 next to TCP 443:
+
+```yaml
+    environment:
+      ENABLE_HTTP3: "true"
+    ports:
+      - "443:443"
+      - "443:443/udp"
+```
+
+Hosts with a certificate then get `listen 443 quic` and an `Alt-Svc: h3=":443"`
+header (set with `more_set_headers`, so it also survives locations with their own
+`add_header`, e.g. HSTS). The default HTTPS server owns `reuseport`. The prepare
+script `55-http3.sh` switches existing configs when the variable changes. UDP 443
+must also be allowed by the firewall in front of the host. Own server blocks in
+`/data/nginx/custom/` need `listen 443 quic;` and the header themselves.

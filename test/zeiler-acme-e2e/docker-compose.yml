@@ -20,6 +20,7 @@ services:
       INITIAL_ADMIN_PASSWORD: e2e-changeme
       DB_SQLITE_FILE: /data/database.sqlite
       DISABLE_IPV6: "true"
+      ENABLE_HTTP3: "true"
     volumes:
       - npm_data:/data
       - npm_letsencrypt:/etc/letsencrypt
