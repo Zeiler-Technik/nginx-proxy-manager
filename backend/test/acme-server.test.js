@@ -66,11 +66,21 @@ describe("buildAcmeTarget", () => {
 		assert.deepEqual(t.args, [
 			"--server",
 			server.directory_url,
-			"--eab-kid",
-			"kid-123",
-			"--eab-hmac-key",
-			server.eab_hmac_key,
+			"--eab-kid=kid-123",
+			`--eab-hmac-key=${server.eab_hmac_key}`,
 		]);
+	});
+
+	it("passes EAB values starting with '-' as one argument", () => {
+		const dashServer = { ...server, eab_kid: "-kid", eab_hmac_key: "-q0w9e8r7t6y5u4i3o2p1" };
+		const t = buildAcmeTarget({ server: dashServer, leServer: null, leStaging: false, includeEab: true });
+		assert.ok(t.args.includes("--eab-kid=-kid"));
+		assert.ok(t.args.includes("--eab-hmac-key=-q0w9e8r7t6y5u4i3o2p1"));
+		assert.ok(!t.args.includes("--eab-hmac-key"), "never as a separate value");
+		assert.deepEqual(
+			maskCertbotArgs(t.args).filter((a) => a.startsWith("--eab-hmac-key")),
+			["--eab-hmac-key=********"],
+		);
 	});
 
 	it("skips EAB when the key is incomplete and REQUESTS_CA_BUNDLE without a bundle", () => {

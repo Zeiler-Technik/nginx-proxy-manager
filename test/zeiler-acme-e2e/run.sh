@@ -23,7 +23,7 @@ API="http://127.0.0.1:${E2E_API_PORT}/api"
 VALIDITY=2592000 # 30 days, configured in Pebble below
 
 EAB_KID="kid-e2e"
-EAB_HMAC="$(openssl rand 32 | base64 | tr '+/' '-_' | tr -d '=\n')"
+EAB_HMAC="-$(openssl rand 32 | base64 | tr '+/' '-_' | tr -d '=\n')" # leading '-' on purpose: certbot must not read it as an option
 
 step() { echo -e "\n==> $*"; }
 fail() { echo "FAIL: $*" >&2; exit 1; }
@@ -165,8 +165,8 @@ expect_code 400
 step "The HMAC key must not appear in API responses or logs"
 api GET /nginx/acme-servers
 expect_code 200
-grep -qF "$EAB_HMAC" <<<"$BODY" && fail "HMAC key returned by the API"
-if "${COMPOSE[@]}" logs --no-color npm 2>&1 | grep -qF "$EAB_HMAC"; then
+grep -qF -- "$EAB_HMAC" <<<"$BODY" && fail "HMAC key returned by the API"
+if "${COMPOSE[@]}" logs --no-color npm 2>&1 | grep -qF -- "$EAB_HMAC"; then
 	fail "HMAC key written to the NPM log"
 fi
 

@@ -89,7 +89,8 @@ const buildAcmeTarget = ({ server, leServer, leStaging, includeEab = false }) =>
 	if (server) {
 		args.push("--server", server.directory_url);
 		if (includeEab && server.eab_kid && server.eab_hmac_key) {
-			args.push("--eab-kid", server.eab_kid, "--eab-hmac-key", server.eab_hmac_key);
+			// "=" form: base64url keys may start with "-", which certbot would read as an option
+			args.push(`--eab-kid=${server.eab_kid}`, `--eab-hmac-key=${server.eab_hmac_key}`);
 		}
 		if (server.ca_bundle) {
 			env.REQUESTS_CA_BUNDLE = caBundlePath(server.id);
