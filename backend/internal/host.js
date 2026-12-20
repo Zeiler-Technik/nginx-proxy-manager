@@ -1,5 +1,5 @@
 import _ from "lodash";
-import { takeAcmeServerId } from "../lib/acme-server-helpers.js";
+import { hostCertificateMeta, takeAcmeServerId } from "../lib/acme-server-helpers.js";
 import errs from "../lib/error.js";
 import { castJsonIfNeed } from "../lib/helpers.js";
 import deadHostModel from "../models/dead_host.js";
@@ -169,7 +169,7 @@ const internalHost = {
 	 */
 	cleanRowCertificateMeta: (row) => {
 		if (typeof row.certificate !== "undefined" && row.certificate) {
-			row.certificate.meta = {};
+			row.certificate.meta = hostCertificateMeta(row.certificate.meta);
 		}
 
 		return row;

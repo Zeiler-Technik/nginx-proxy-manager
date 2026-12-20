@@ -4,6 +4,7 @@ import OverlayTrigger from "react-bootstrap/OverlayTrigger";
 import Popover from "react-bootstrap/Popover";
 import type { Certificate } from "src/api/backend";
 import { DateFormatter } from "src/components";
+import { useAcmeServers } from "src/hooks";
 import { parseDate, T } from "src/locale";
 
 const getProviderLabel = (provider: string) => {
@@ -20,11 +21,19 @@ interface Props {
 	certificate?: Certificate;
 }
 export function CertificateFormatter({ certificate }: Props) {
+	const acmeServerId = certificate?.meta?.acmeServerId;
+	const { data: acmeServers } = useAcmeServers({ enabled: !!acmeServerId });
+
 	if (!certificate) {
 		return <T id="http-only" />;
 	}
 
 	const translation = getProviderLabel(certificate.provider);
+	// Certificates from a custom ACME server show that server, not "Let's Encrypt"
+	const acmeServerName = acmeServerId
+		? (acmeServers?.find((server) => server.id === acmeServerId)?.name ?? `#${acmeServerId}`)
+		: null;
+	const providerLabel = acmeServerName ?? <T id={translation} />;
 	const expires = certificate.expiresOn ? parseDate(certificate.expiresOn) : null;
 	const expired = expires ? isPast(expires) : false;
 	const daysLeft = expires ? differenceInDays(expires, new Date()) : null;
@@ -47,9 +56,7 @@ export function CertificateFormatter({ certificate }: Props) {
 						<T id="column.provider" />
 					</strong>
 				</div>
-				<div className="ms-1 mb-2">
-					<T id={translation} />
-				</div>
+				<div className="ms-1 mb-2">{providerLabel}</div>
 				{certificate.domainNames?.length ? (
 					<>
 						<div>
@@ -83,9 +90,7 @@ export function CertificateFormatter({ certificate }: Props) {
 	return (
 		<OverlayTrigger trigger={["hover", "click", "focus"]} placement="bottom" overlay={popover}>
 			<div style={{ cursor: "help" }}>
-				<span className={labelClass}>
-					<T id={translation} />
-				</span>
+				<span className={labelClass}>{providerLabel}</span>
 				{certificate.provider === "other" && certificate.niceName ? (
 					<div className="text-secondary small">{certificate.niceName}</div>
 				) : null}

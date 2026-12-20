@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+	hostCertificateMeta,
 	buildAcmeTarget,
 	caBundlePath,
 	deleteBlockedReason,
@@ -211,5 +212,25 @@ describe("takeAcmeServerId", () => {
 		assert.equal(takeAcmeServerId(data), null);
 		assert.deepEqual(data.meta, {});
 		assert.equal(takeAcmeServerId({ meta: { acme_server_id: "x" } }), null);
+	});
+});
+
+describe("hostCertificateMeta", () => {
+	it("keeps only the ACME server reference", () => {
+		assert.deepEqual(
+			hostCertificateMeta({
+				acme_server_id: 3,
+				dns_provider_credentials: "secret",
+				certificate_key: "KEY",
+				letsencrypt_certificate: { cn: "x" },
+			}),
+			{ acme_server_id: 3 },
+		);
+	});
+
+	it("returns an empty object without a valid server id", () => {
+		assert.deepEqual(hostCertificateMeta({ dns_provider_credentials: "secret" }), {});
+		assert.deepEqual(hostCertificateMeta({ acme_server_id: "x" }), {});
+		assert.deepEqual(hostCertificateMeta(undefined), {});
 	});
 });
