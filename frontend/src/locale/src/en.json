@@ -98,6 +98,105 @@
 	"access-lists": {
 		"defaultMessage": "Access Lists"
 	},
+	"acme-server": {
+		"defaultMessage": "ACME Server"
+	},
+	"acme-servers": {
+		"defaultMessage": "ACME Servers"
+	},
+	"acme-servers.ca-bundle": {
+		"defaultMessage": "Trusted Root CA (PEM)"
+	},
+	"acme-servers.ca-bundle.description": {
+		"defaultMessage": "Needed when the ACME server uses a certificate from a private CA. Only used when talking to this server."
+	},
+	"acme-servers.delete.content": {
+		"defaultMessage": "Delete the ACME server \"{name}\"? It is used by {count, plural, =0 {no certificates} one {# certificate} other {# certificates}}; servers still in use cannot be deleted."
+	},
+	"acme-servers.description": {
+		"defaultMessage": "Additional ACME v2 certificate authorities. Each server adds \"via HTTP\" and \"via DNS\" options for new certificates. Let's Encrypt stays available and is not affected."
+	},
+	"acme-servers.directory-url": {
+		"defaultMessage": "ACME Directory URL"
+	},
+	"acme-servers.directory-url.invalid": {
+		"defaultMessage": "Enter a valid https URL"
+	},
+	"acme-servers.directory-url.required": {
+		"defaultMessage": "The directory URL is required"
+	},
+	"acme-servers.dns-hint": {
+		"defaultMessage": "The CA checks the _acme-challenge TXT record through its own DNS resolvers."
+	},
+	"acme-servers.eab": {
+		"defaultMessage": "Account binding"
+	},
+	"acme-servers.eab-hmac-key": {
+		"defaultMessage": "EAB HMAC Key"
+	},
+	"acme-servers.eab-hmac-key.clear": {
+		"defaultMessage": "Remove the stored EAB HMAC key"
+	},
+	"acme-servers.eab-hmac-key.unchanged": {
+		"defaultMessage": "•••••••• (unchanged)"
+	},
+	"acme-servers.eab-kid": {
+		"defaultMessage": "EAB Key ID"
+	},
+	"acme-servers.eab.none": {
+		"defaultMessage": "None"
+	},
+	"acme-servers.empty": {
+		"defaultMessage": "No ACME servers yet. Only Let's Encrypt is offered when requesting certificates."
+	},
+	"acme-servers.http-hint": {
+		"defaultMessage": "The CA fetches http://[domain]/.well-known/acme-challenge/… from its own network, so port 80 of this host must be reachable from the CA."
+	},
+	"acme-servers.issued-by": {
+		"defaultMessage": "Issued by {name}:"
+	},
+	"acme-servers.manage": {
+		"defaultMessage": "Manage ACME servers…"
+	},
+	"acme-servers.name.description": {
+		"defaultMessage": "Shown in the Add Certificate menu and as the issuer."
+	},
+	"acme-servers.request.title": {
+		"defaultMessage": "Request a new Certificate from {name}"
+	},
+	"acme-servers.test": {
+		"defaultMessage": "Test connection"
+	},
+	"acme-servers.test.eab-missing": {
+		"defaultMessage": "The server requires External Account Binding (EAB), but the EAB Key ID or HMAC key is missing."
+	},
+	"acme-servers.test.eab-required": {
+		"defaultMessage": "The server requires External Account Binding (EAB)."
+	},
+	"acme-servers.test.failed": {
+		"defaultMessage": "The ACME directory could not be loaded."
+	},
+	"acme-servers.test.ok": {
+		"defaultMessage": "Directory reachable, newAccount, newNonce and newOrder present."
+	},
+	"acme-servers.trusted-root": {
+		"defaultMessage": "Trusted Root"
+	},
+	"acme-servers.trusted-root.custom": {
+		"defaultMessage": "Custom root"
+	},
+	"acme-servers.trusted-root.system": {
+		"defaultMessage": "System trust"
+	},
+	"acme-servers.unknown": {
+		"defaultMessage": "ACME server #{id}"
+	},
+	"acme-servers.via-dns": {
+		"defaultMessage": "{name} via DNS"
+	},
+	"acme-servers.via-http": {
+		"defaultMessage": "{name} via HTTP"
+	},
 	"action.add": {
 		"defaultMessage": "Add"
 	},
@@ -259,6 +358,9 @@
 	},
 	"column.access": {
 		"defaultMessage": "Access"
+	},
+	"column.actions": {
+		"defaultMessage": "Actions"
 	},
 	"column.authorization": {
 		"defaultMessage": "Authorization"
@@ -628,6 +730,9 @@
 	},
 	"online": {
 		"defaultMessage": "Online"
+	},
+	"optional": {
+		"defaultMessage": "optional"
 	},
 	"options": {
 		"defaultMessage": "Options"

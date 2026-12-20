@@ -20,6 +20,7 @@ const internalDeadHost = {
 	 */
 	create: async (access, data) => {
 		const createCertificate = data.certificate_id === "new";
+		const acmeServerId = internalHost.takeAcmeServerId(data);
 
 		if (createCertificate) {
 			delete data.certificate_id;
@@ -73,7 +74,10 @@ const internalDeadHost = {
 		});
 
 		if (createCertificate) {
-			const cert = await internalCertificate.createQuickCertificate(access, data);
+			const cert = await internalCertificate.createQuickCertificate(access, {
+				...data,
+				acme_server_id: acmeServerId,
+			});
 
 			// Update host with cert id and re-apply the originally submitted
 			// SSL toggles, cleaned now that a real certificate exists for them
@@ -121,6 +125,7 @@ const internalDeadHost = {
 	 */
 	update: async (access, data) => {
 		const createCertificate = data.certificate_id === "new";
+		const acmeServerId = internalHost.takeAcmeServerId(data);
 		if (createCertificate) {
 			delete data.certificate_id;
 		}
@@ -159,6 +164,7 @@ const internalDeadHost = {
 			const cert = await internalCertificate.createQuickCertificate(access, {
 				domain_names: data.domain_names || row.domain_names,
 				meta: _.assign({}, row.meta, data.meta),
+				acme_server_id: acmeServerId,
 			});
 
 			// update host with cert id

@@ -98,6 +98,105 @@
 	"access-lists": {
 		"defaultMessage": "Listas de Acesso"
 	},
+	"acme-server": {
+		"defaultMessage": "Servidor ACME"
+	},
+	"acme-servers": {
+		"defaultMessage": "Servidores ACME"
+	},
+	"acme-servers.ca-bundle": {
+		"defaultMessage": "CA raiz confiável (PEM)"
+	},
+	"acme-servers.ca-bundle.description": {
+		"defaultMessage": "Necessária quando o servidor ACME usa um certificado de uma CA privada. Usada apenas na comunicação com este servidor."
+	},
+	"acme-servers.delete.content": {
+		"defaultMessage": "Excluir o servidor ACME \"{name}\"? Ele é usado por {count, plural, =0 {nenhum certificado} one {# certificado} other {# certificados}}; servidores em uso não podem ser excluídos."
+	},
+	"acme-servers.description": {
+		"defaultMessage": "Autoridades certificadoras ACME v2 adicionais. Cada servidor adiciona as opções \"via HTTP\" e \"via DNS\" para novos certificados. O Let's Encrypt continua disponível e não é afetado."
+	},
+	"acme-servers.directory-url": {
+		"defaultMessage": "URL do diretório ACME"
+	},
+	"acme-servers.directory-url.invalid": {
+		"defaultMessage": "Informe uma URL http(s) válida"
+	},
+	"acme-servers.directory-url.required": {
+		"defaultMessage": "A URL do diretório é obrigatória"
+	},
+	"acme-servers.dns-hint": {
+		"defaultMessage": "A CA verifica o registro TXT _acme-challenge usando os próprios resolvedores DNS."
+	},
+	"acme-servers.eab": {
+		"defaultMessage": "Vínculo de conta"
+	},
+	"acme-servers.eab-hmac-key": {
+		"defaultMessage": "Chave HMAC EAB"
+	},
+	"acme-servers.eab-hmac-key.clear": {
+		"defaultMessage": "Remover a chave HMAC EAB salva"
+	},
+	"acme-servers.eab-hmac-key.unchanged": {
+		"defaultMessage": "•••••••• (inalterada)"
+	},
+	"acme-servers.eab-kid": {
+		"defaultMessage": "ID da chave EAB"
+	},
+	"acme-servers.eab.none": {
+		"defaultMessage": "Nenhum"
+	},
+	"acme-servers.empty": {
+		"defaultMessage": "Nenhum servidor ACME cadastrado. Ao solicitar certificados, apenas o Let's Encrypt é oferecido."
+	},
+	"acme-servers.http-hint": {
+		"defaultMessage": "A CA acessa http://[domain]/.well-known/acme-challenge/… a partir da própria rede, então a porta 80 deste host precisa estar acessível para a CA."
+	},
+	"acme-servers.issued-by": {
+		"defaultMessage": "Emitido por {name}:"
+	},
+	"acme-servers.manage": {
+		"defaultMessage": "Gerenciar servidores ACME…"
+	},
+	"acme-servers.name.description": {
+		"defaultMessage": "Exibido no menu Adicionar certificado e como emissor."
+	},
+	"acme-servers.request.title": {
+		"defaultMessage": "Solicitar um novo certificado de {name}"
+	},
+	"acme-servers.test": {
+		"defaultMessage": "Testar conexão"
+	},
+	"acme-servers.test.eab-missing": {
+		"defaultMessage": "O servidor exige vínculo de conta externa (EAB), mas falta o ID da chave ou a chave HMAC."
+	},
+	"acme-servers.test.eab-required": {
+		"defaultMessage": "O servidor exige vínculo de conta externa (EAB)."
+	},
+	"acme-servers.test.failed": {
+		"defaultMessage": "Não foi possível carregar o diretório ACME."
+	},
+	"acme-servers.test.ok": {
+		"defaultMessage": "Diretório acessível, newAccount, newNonce e newOrder presentes."
+	},
+	"acme-servers.trusted-root": {
+		"defaultMessage": "Raiz confiável"
+	},
+	"acme-servers.trusted-root.custom": {
+		"defaultMessage": "Raiz própria"
+	},
+	"acme-servers.trusted-root.system": {
+		"defaultMessage": "Confiança do sistema"
+	},
+	"acme-servers.unknown": {
+		"defaultMessage": "Servidor ACME #{id}"
+	},
+	"acme-servers.via-dns": {
+		"defaultMessage": "{name} via DNS"
+	},
+	"acme-servers.via-http": {
+		"defaultMessage": "{name} via HTTP"
+	},
 	"action.add": {
 		"defaultMessage": "Adicionar"
 	},
@@ -259,6 +358,9 @@
 	},
 	"column.access": {
 		"defaultMessage": "Acesso"
+	},
+	"column.actions": {
+		"defaultMessage": "Ações"
 	},
 	"column.authorization": {
 		"defaultMessage": "Autorização"
@@ -628,6 +730,9 @@
 	},
 	"online": {
 		"defaultMessage": "Online"
+	},
+	"optional": {
+		"defaultMessage": "opcional"
 	},
 	"options": {
 		"defaultMessage": "Opções"

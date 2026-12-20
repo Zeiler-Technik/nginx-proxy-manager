@@ -226,6 +226,29 @@ export interface Stream {
 	certificate?: Certificate;
 }
 
+export interface AcmeServer {
+	id: number;
+	createdOn: string;
+	modifiedOn: string;
+	name: string;
+	directoryUrl: string;
+	eabKid: string;
+	hasEabHmacKey: boolean;
+	caBundle: string;
+	certificateCount: number;
+}
+
+export interface AcmeServerTestResult {
+	ok: boolean;
+	externalAccountRequired?: boolean;
+	endpoints?: {
+		newAccount?: string;
+		newNonce?: string;
+		newOrder?: string;
+	};
+	error?: string;
+}
+
 export interface Setting {
 	id: string;
 	name?: string;

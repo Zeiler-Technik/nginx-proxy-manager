@@ -4,17 +4,21 @@ import { Field, Form } from "formik";
 import { type ReactNode, useState } from "react";
 import { Alert } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
-import { createCertificate } from "src/api/backend";
-import { Button, DNSProviderFields, DomainNamesField } from "src/components";
+import { type AcmeServer, createCertificate } from "src/api/backend";
+import { AcmeServerNotice, Button, DNSProviderFields, DomainNamesField } from "src/components";
 import { FormModal } from "src/components/Form";
 import { T } from "src/locale";
 import { showObjectSuccess } from "src/notifications";
 
-const showDNSCertificateModal = () => {
-	EasyModal.show(DNSCertificateModal);
+const showDNSCertificateModal = (acmeServer?: AcmeServer) => {
+	EasyModal.show(DNSCertificateModal, { acmeServer });
 };
 
-const DNSCertificateModal = EasyModal.create(({ visible, remove }: InnerModalProps) => {
+interface Props extends InnerModalProps {
+	acmeServer?: AcmeServer;
+}
+
+const DNSCertificateModal = EasyModal.create(({ visible, remove, acmeServer }: Props) => {
 	const queryClient = useQueryClient();
 	const [errorMsg, setErrorMsg] = useState<ReactNode | null>(null);
 	const [isSubmitting, setIsSubmitting] = useState(false);
@@ -48,6 +52,7 @@ const DNSCertificateModal = EasyModal.create(({ visible, remove }: InnerModalPro
 					meta: {
 						dnsChallenge: true,
 						keyType: "ecdsa",
+						...(acmeServer ? { acmeServerId: acmeServer.id } : {}),
 					},
 				} as any
 			}
@@ -57,7 +62,11 @@ const DNSCertificateModal = EasyModal.create(({ visible, remove }: InnerModalPro
 				<Form>
 					<Modal.Header closeButton>
 						<Modal.Title>
-							<T id="object.add" tData={{ object: "lets-encrypt-via-dns" }} />
+							{acmeServer ? (
+								<T id="acme-servers.via-dns" data={{ name: acmeServer.name }} />
+							) : (
+								<T id="object.add" tData={{ object: "lets-encrypt-via-dns" }} />
+							)}
 						</Modal.Title>
 					</Modal.Header>
 					<Modal.Body className="p-0">
@@ -66,6 +75,7 @@ const DNSCertificateModal = EasyModal.create(({ visible, remove }: InnerModalPro
 						</Alert>
 						<div className="card m-0 border-0">
 							<div className="card-body">
+								{acmeServer ? <AcmeServerNotice server={acmeServer} dnsChallenge /> : null}
 								<DomainNamesField isWildcardPermitted dnsProviderWildcardSupported />
 								<Field name="meta.keyType">
 									{({ field }: any) => (

@@ -7,6 +7,7 @@ import moment from "moment";
 import { ProxyAgent } from "proxy-agent";
 import tempWrite from "temp-write";
 import dnsPlugins from "../certbot/dns-plugins.json" with { type: "json" };
+import { buildAcmeTarget, maskCertbotArgs, shouldRenew } from "../lib/acme-server-helpers.js";
 import { installPlugin } from "../lib/certbot.js";
 import { useLetsencryptServer, useLetsencryptStaging } from "../lib/config.js";
 import error from "../lib/error.js";
@@ -15,6 +16,7 @@ import { debug, ssl as logger } from "../logger.js";
 import certificateModel from "../models/certificate.js";
 import tokenModel from "../models/token.js";
 import userModel from "../models/user.js";
+import internalAcmeServer from "./acme-server.js";
 import internalAuditLog from "./audit-log.js";
 import internalHost from "./host.js";
 import internalNginx from "./nginx.js";
@@ -164,12 +166,12 @@ const certbotFailureMessage = (stderr, dnsProvider, secrets) => {
  * @param   {String} [credentials]  The DNS credentials file contents, so its values are redacted from errors
  * @returns {Promise}
  */
-const runCertbot = async (args, opts, dnsProvider, credentials) => {
+const runCertbot = async (args, opts, dnsProvider, credentials, extraSecrets = []) => {
 	try {
 		return await utils.execFile(certbotCommand, args, opts);
 	} catch (err) {
 		if (err instanceof error.CommandError) {
-			const secrets = credentialValues(credentials);
+			const secrets = [...credentialValues(credentials), ...extraSecrets.filter((v) => v && v.length >= 4)];
 			logger.error(redactCertbotOutput(err.message, secrets));
 			// The raw error is not attached as `previous`: the API error handler returns
 			// `previous` to the client for certificate routes, and it holds unredacted output.
@@ -177,6 +179,15 @@ const runCertbot = async (args, opts, dnsProvider, credentials) => {
 		}
 		throw err;
 	}
+};
+
+/**
+ * Logs a certbot command line with secrets (EAB HMAC key) masked.
+ *
+ * @param {String[]} args
+ */
+const logCertbotCommand = (args) => {
+	logger.info(`Command: ${certbotCommand} ${args ? maskCertbotArgs(args).join(" ") : ""}`);
 };
 
 const omissions = () => {
@@ -188,7 +199,6 @@ const internalCertificate = {
 	intervalTimeout: 1000 * 60 * 60, // 1 hour
 	interval: null,
 	intervalProcessing: false,
-	renewBeforeExpirationBy: [30, "days"],
 
 	initTimer: () => {
 		logger.info("Let's Encrypt Renewal Timer initialized");
@@ -206,20 +216,16 @@ const internalCertificate = {
 	processExpiringHosts: () => {
 		if (!internalCertificate.intervalProcessing) {
 			internalCertificate.intervalProcessing = true;
-			logger.info(
-				`Renewing SSL certs expiring within ${internalCertificate.renewBeforeExpirationBy[0]} ${internalCertificate.renewBeforeExpirationBy[1]} ...`,
-			);
+			logger.info("Renewing SSL certs with less than a third of their validity left ...");
 
-			const expirationThreshold = moment()
-				.add(internalCertificate.renewBeforeExpirationBy[0], internalCertificate.renewBeforeExpirationBy[1])
-				.format("YYYY-MM-DD HH:mm:ss");
-
-			// Fetch all the letsencrypt certs from the db that will expire within the configured threshold
+			// Fetch all certbot-managed certs and pick those with less than a third of their
+			// lifetime left (30 days for 90 day certificates, proportionally less for short-lived
+			// ones from custom ACME servers). See shouldRenew().
 			certificateModel
 				.query()
 				.where("is_deleted", 0)
 				.andWhere("provider", "letsencrypt")
-				.andWhere("expires_on", "<", expirationThreshold)
+				.then((rows) => internalCertificate.filterDueForRenewal(rows))
 				.then((certificates) => {
 					if (!certificates?.length) {
 						return null;
@@ -284,6 +290,16 @@ const internalCertificate = {
 
 		if (data.provider === "letsencrypt") {
 			data.nice_name = data.domain_names.join(", ");
+		}
+
+		// A custom ACME server only applies to certbot-managed certificates
+		if (data.meta && typeof data.meta.acme_server_id !== "undefined") {
+			if (data.provider === "letsencrypt" && data.meta.acme_server_id) {
+				const server = await internalAcmeServer.assertUsable(Number(data.meta.acme_server_id));
+				data.meta = { ...data.meta, acme_server_id: server.id };
+			} else {
+				data.meta = _.omit(data.meta, ["acme_server_id"]);
+			}
 		}
 
 		// this command really should clean up and delete the cert if it can't fully succeed
@@ -360,6 +376,8 @@ const internalCertificate = {
 						.query()
 						.patchAndFetchById(certificate.id, {
 							expires_on: moment(certInfo.dates.to, "X").format("YYYY-MM-DD HH:mm:ss"),
+							// Keep the validity dates, so renewal can be scheduled relative to the lifetime
+							meta: _.assign({}, certificate.meta, { letsencrypt_certificate: certInfo }),
 						})
 						.then(utils.omitRow(omissions()));
 
@@ -758,10 +776,15 @@ const internalCertificate = {
 	 * @returns {Promise}
 	 */
 	createQuickCertificate: async (access, data) => {
+		// The host's meta is passed along, but the ACME server only comes from data.acme_server_id
+		const meta = _.omit(data.meta || {}, ["acme_server_id"]);
+		if (data.acme_server_id) {
+			meta.acme_server_id = data.acme_server_id;
+		}
 		return await internalCertificate.create(access, {
 			provider: "letsencrypt",
 			domain_names: data.domain_names,
-			meta: data.meta,
+			meta,
 		});
 	},
 
@@ -1078,12 +1101,12 @@ const internalCertificate = {
 			args.push("--key-type", certificate.meta.key_type);
 		}
 
-		const adds = internalCertificate.getAdditionalCertbotArgs(certificate.id);
+		const adds = await internalCertificate.getAdditionalCertbotArgs(certificate, undefined, { includeEab: true });
 		args.push(...adds.args);
 
-		logger.info(`Command: ${certbotCommand} ${args ? args.join(" ") : ""}`);
+		logCertbotCommand(args);
 
-		const result = await runCertbot(args, adds.opts);
+		const result = await runCertbot(args, adds.opts, undefined, undefined, adds.secrets);
 		logger.success(result);
 		return result;
 	},
@@ -1145,10 +1168,12 @@ const internalCertificate = {
 			args.push("--key-type", certificate.meta.key_type);
 		}
 
-		const adds = internalCertificate.getAdditionalCertbotArgs(certificate.id, certificate.meta.dns_provider);
+		const adds = await internalCertificate.getAdditionalCertbotArgs(certificate, certificate.meta.dns_provider, {
+			includeEab: true,
+		});
 		args.push(...adds.args);
 
-		logger.info(`Command: ${certbotCommand} ${args ? args.join(" ") : ""}`);
+		logCertbotCommand(args);
 
 		try {
 			const result = await runCertbot(
@@ -1156,6 +1181,7 @@ const internalCertificate = {
 				adds.opts,
 				certificate.meta.dns_provider,
 				certificate.meta.dns_provider_credentials,
+				adds.secrets,
 			);
 			logger.info(result);
 			return result;
@@ -1197,9 +1223,15 @@ const internalCertificate = {
 				`${internalCertificate.getLiveCertPath(certificate.id)}/fullchain.pem`,
 			);
 
-			const updatedCertificate = await certificateModel.query().patchAndFetchById(certificate.id, {
-				expires_on: moment(certInfo.dates.to, "X").format("YYYY-MM-DD HH:mm:ss"),
-			});
+			// Re-read the stored meta: the certificate above went through omissions()
+			const stored = await certificateModel.query().where("id", certificate.id).first();
+			const updatedCertificate = await certificateModel
+				.query()
+				.patchAndFetchById(certificate.id, {
+					expires_on: moment(certInfo.dates.to, "X").format("YYYY-MM-DD HH:mm:ss"),
+					meta: _.assign({}, stored?.meta, { letsencrypt_certificate: certInfo }),
+				})
+				.then(utils.omitRow(omissions()));
 
 			// Add to audit log
 			await internalAuditLog.add(access, {
@@ -1268,12 +1300,12 @@ const internalCertificate = {
 			args.push("--key-type", certificate.meta.key_type);
 		}
 
-		const adds = internalCertificate.getAdditionalCertbotArgs(certificate.id, certificate.meta.dns_provider);
+		const adds = await internalCertificate.getAdditionalCertbotArgs(certificate, certificate.meta.dns_provider);
 		args.push(...adds.args);
 
-		logger.info(`Command: ${certbotCommand} ${args ? args.join(" ") : ""}`);
+		logCertbotCommand(args);
 
-		const result = await runCertbot(args, adds.opts);
+		const result = await runCertbot(args, adds.opts, undefined, undefined, adds.secrets);
 		logger.info(result);
 		return result;
 	},
@@ -1351,13 +1383,13 @@ const internalCertificate = {
 			args.push("--key-type", certificate.meta.key_type);
 		}
 
-		const adds = internalCertificate.getAdditionalCertbotArgs(certificate.id, certificate.meta.dns_provider);
+		const adds = await internalCertificate.getAdditionalCertbotArgs(certificate, certificate.meta.dns_provider);
 		args.push(...adds.args);
 
-		logger.info(`Command: ${certbotCommand} ${args ? args.join(" ") : ""}`);
+		logCertbotCommand(args);
 
 		try {
-			const result = await runCertbot(args, adds.opts, certificate.meta.dns_provider, credentials);
+			const result = await runCertbot(args, adds.opts, certificate.meta.dns_provider, credentials, adds.secrets);
 			logger.info(result);
 			return result;
 		} finally {
@@ -1394,13 +1426,15 @@ const internalCertificate = {
 			"--delete-after-revoke",
 		];
 
-		const adds = internalCertificate.getAdditionalCertbotArgs(certificate.id);
+		const adds = await internalCertificate.getAdditionalCertbotArgs(certificate, undefined, {
+			includeDeleted: true,
+		});
 		args.push(...adds.args);
 
-		logger.info(`Command: ${certbotCommand} ${args ? args.join(" ") : ""}`);
+		logCertbotCommand(args);
 
 		try {
-			const result = await runCertbot(args, adds.opts);
+			const result = await runCertbot(args, adds.opts, undefined, undefined, adds.secrets);
 			await utils.exec(`rm -f '/etc/letsencrypt/credentials/credentials-${certificate.id}' || true`);
 			logger.info(result);
 			return result;
@@ -1593,28 +1627,90 @@ const internalCertificate = {
 		return `other:${result.responsecode}`;
 	},
 
-	getAdditionalCertbotArgs: (certificate_id, dns_provider) => {
-		const args = [];
-		if (useLetsencryptServer() !== null) {
-			args.push("--server", useLetsencryptServer());
-		}
-		if (useLetsencryptStaging() && useLetsencryptServer() === null) {
-			args.push("--staging");
+	/**
+	 * Arguments and process options that select the ACME server (Let's Encrypt or a custom
+	 * one from meta.acme_server_id) plus DNS provider specifics.
+	 *
+	 * @param   {Object}   certificate
+	 * @param   {String}   [dns_provider]
+	 * @param   {Object}   [options]
+	 * @param   {Boolean}  [options.includeEab]      add EAB credentials (certonly)
+	 * @param   {Boolean}  [options.includeDeleted]  allow a deleted server (revoking old certificates)
+	 * @returns {Promise<{args: String[], opts: Object, secrets: String[]}>}
+	 */
+	getAdditionalCertbotArgs: async (certificate, dns_provider, options = {}) => {
+		const certificate_id = certificate?.id;
+		let server = null;
+		const serverId = Number(certificate?.meta?.acme_server_id);
+		if (serverId) {
+			server = await internalAcmeServer.getForCertbot(serverId, !!options.includeDeleted);
+			if (!server) {
+				throw new error.ValidationError(
+					`The ACME server this certificate was issued from (#${serverId}) no longer exists`,
+				);
+			}
 		}
 
-		// For route53, add the credentials file as an environment variable,
-		// inheriting the process env
-		const opts = {};
+		const target = buildAcmeTarget({
+			server,
+			leServer: useLetsencryptServer(),
+			leStaging: useLetsencryptStaging(),
+			includeEab: !!options.includeEab,
+		});
+		const args = [...target.args];
+
+		// Environment for certbot: never mutate process.env itself
+		const env = { ...target.env };
 		if (certificate_id && dns_provider === "route53") {
-			opts.env = process.env;
-			opts.env.AWS_CONFIG_FILE = `/etc/letsencrypt/credentials/credentials-${certificate_id}`;
+			env.AWS_CONFIG_FILE = `/etc/letsencrypt/credentials/credentials-${certificate_id}`;
+		}
+		const opts = {};
+		if (Object.keys(env).length) {
+			opts.env = { ...process.env, ...env };
 		}
 
 		if (dns_provider === "duckdns") {
 			args.push("--dns-duckdns-no-txt-restore");
 		}
 
-		return { args: args, opts: opts };
+		return { args: args, opts: opts, secrets: server?.eab_hmac_key ? [server.eab_hmac_key] : [] };
+	},
+
+	/**
+	 * Picks the certificates that are due for renewal. Validity dates come from the stored
+	 * meta, else from the certificate file (and are then stored for next time).
+	 *
+	 * @param   {Object[]}  rows  certificate rows
+	 * @param   {Number}    [now] unix seconds
+	 * @returns {Promise<Object[]>}
+	 */
+	filterDueForRenewal: async (rows, now = Math.floor(Date.now() / 1000)) => {
+		const due = [];
+		for (const row of rows || []) {
+			let dates = row.meta?.letsencrypt_certificate?.dates;
+			if (!dates?.from || !dates?.to) {
+				try {
+					const info = await internalCertificate.getCertificateInfoFromFile(
+						`${internalCertificate.getLiveCertPath(row.id)}/fullchain.pem`,
+						false,
+					);
+					dates = info?.dates;
+					if (dates?.from && dates?.to) {
+						await certificateModel
+							.query()
+							.where("id", row.id)
+							.patch({ meta: _.assign({}, row.meta, { letsencrypt_certificate: info }) });
+					}
+				} catch (err) {
+					logger.warn(`Could not read validity of Cert #${row.id}: ${err.message}`);
+					dates = null;
+				}
+			}
+			if (shouldRenew({ dates, expiresOn: row.expires_on, now })) {
+				due.push(row);
+			}
+		}
+		return due;
 	},
 
 	getLiveCertPath: (certificateId) => {

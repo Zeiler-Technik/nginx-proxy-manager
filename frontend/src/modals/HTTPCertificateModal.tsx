@@ -5,17 +5,21 @@ import { Field, Form } from "formik";
 import { type ReactNode, useState } from "react";
 import { Alert } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
-import { createCertificate, testHttpCertificate } from "src/api/backend";
-import { Button, DomainNamesField } from "src/components";
+import { type AcmeServer, createCertificate, testHttpCertificate } from "src/api/backend";
+import { AcmeServerNotice, Button, DomainNamesField } from "src/components";
 import { FormModal } from "src/components/Form";
 import { T } from "src/locale";
 import { showObjectSuccess } from "src/notifications";
 
-const showHTTPCertificateModal = () => {
-	EasyModal.show(HTTPCertificateModal);
+const showHTTPCertificateModal = (acmeServer?: AcmeServer) => {
+	EasyModal.show(HTTPCertificateModal, { acmeServer });
 };
 
-const HTTPCertificateModal = EasyModal.create(({ visible, remove }: InnerModalProps) => {
+interface Props extends InnerModalProps {
+	acmeServer?: AcmeServer;
+}
+
+const HTTPCertificateModal = EasyModal.create(({ visible, remove, acmeServer }: Props) => {
 	const queryClient = useQueryClient();
 	const [errorMsg, setErrorMsg] = useState<ReactNode | null>(null);
 	const [isSubmitting, setIsSubmitting] = useState(false);
@@ -120,6 +124,7 @@ const HTTPCertificateModal = EasyModal.create(({ visible, remove }: InnerModalPr
 					provider: "letsencrypt",
 					meta: {
 						keyType: "ecdsa",
+						...(acmeServer ? { acmeServerId: acmeServer.id } : {}),
 					},
 				} as any
 			}
@@ -129,7 +134,11 @@ const HTTPCertificateModal = EasyModal.create(({ visible, remove }: InnerModalPr
 				<Form>
 					<Modal.Header closeButton>
 						<Modal.Title>
-							<T id="object.add" tData={{ object: "lets-encrypt-via-http" }} />
+							{acmeServer ? (
+								<T id="acme-servers.via-http" data={{ name: acmeServer.name }} />
+							) : (
+								<T id="object.add" tData={{ object: "lets-encrypt-via-http" }} />
+							)}
 						</Modal.Title>
 					</Modal.Header>
 					<Modal.Body className="p-0">
@@ -138,10 +147,14 @@ const HTTPCertificateModal = EasyModal.create(({ visible, remove }: InnerModalPr
 						</Alert>
 						<div className="card m-0 border-0">
 							<div className="card-body">
-								<p className="text-warning">
-									<IconAlertTriangle size={16} className="me-1" />
-									<T id="certificates.http.warning" />
-								</p>
+								{acmeServer ? (
+									<AcmeServerNotice server={acmeServer} />
+								) : (
+									<p className="text-warning">
+										<IconAlertTriangle size={16} className="me-1" />
+										<T id="certificates.http.warning" />
+									</p>
+								)}
 								<DomainNamesField
 									onChange={(doms) => {
 										setDomains(doms);
@@ -184,17 +197,19 @@ const HTTPCertificateModal = EasyModal.create(({ visible, remove }: InnerModalPr
 							<T id="cancel" />
 						</Button>
 						<div className="ms-auto">
-							<Button
-								type="button"
-								actionType="secondary"
-								className="me-3"
-								data-bs-dismiss="modal"
-								isLoading={isTesting}
-								disabled={isSubmitting || domains.length === 0}
-								onClick={handleTest}
-							>
-								<T id="test" />
-							</Button>
+							{acmeServer ? null : (
+								<Button
+									type="button"
+									actionType="secondary"
+									className="me-3"
+									data-bs-dismiss="modal"
+									isLoading={isTesting}
+									disabled={isSubmitting || domains.length === 0}
+									onClick={handleTest}
+								>
+									<T id="test" />
+								</Button>
+							)}
 							<Button
 								type="submit"
 								actionType="primary"

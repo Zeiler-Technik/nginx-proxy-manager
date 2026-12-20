@@ -37,6 +37,10 @@
 			"description": "Endpoints related to Certificates"
 		},
 		{
+			"name": "acme-servers",
+			"description": "Endpoints related to custom ACME servers"
+		},
+		{
 			"name": "404-hosts",
 			"description": "Endpoints related to 404 Hosts"
 		},
@@ -158,6 +162,30 @@
 		"/nginx/certificates/{certID}/upload": {
 			"post": {
 				"$ref": "./paths/nginx/certificates/certID/upload/post.json"
+			}
+		},
+		"/nginx/acme-servers": {
+			"get": {
+				"$ref": "./paths/nginx/acme-servers/get.json"
+			},
+			"post": {
+				"$ref": "./paths/nginx/acme-servers/post.json"
+			}
+		},
+		"/nginx/acme-servers/test": {
+			"post": {
+				"$ref": "./paths/nginx/acme-servers/test/post.json"
+			}
+		},
+		"/nginx/acme-servers/{serverID}": {
+			"get": {
+				"$ref": "./paths/nginx/acme-servers/serverID/get.json"
+			},
+			"put": {
+				"$ref": "./paths/nginx/acme-servers/serverID/put.json"
+			},
+			"delete": {
+				"$ref": "./paths/nginx/acme-servers/serverID/delete.json"
 			}
 		},
 		"/nginx/proxy-hosts": {

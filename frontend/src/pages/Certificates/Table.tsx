@@ -12,9 +12,10 @@ import {
 } from "src/components";
 import { type Features, features } from "src/components/Table/features";
 import { TableLayout } from "src/components/Table/TableLayout";
+import { useAcmeServers } from "src/hooks";
 import { intl, T } from "src/locale";
-import { showCustomCertificateModal, showDNSCertificateModal, showHTTPCertificateModal } from "src/modals";
 import { CERTIFICATES, MANAGE } from "src/modules/Permissions";
+import AddCertificateMenu from "./AddCertificateMenu";
 
 interface Props {
 	data: Certificate[];
@@ -25,6 +26,11 @@ interface Props {
 	onDownload?: (id: number) => void;
 }
 export default function Table({ data, isFetching, onDelete, onRenew, onDownload, isFiltered }: Props) {
+	const { data: acmeServers } = useAcmeServers();
+	const acmeServerNames = useMemo(
+		() => new Map((acmeServers ?? []).map((server) => [server.id, server.name])),
+		[acmeServers],
+	);
 	const columnHelper = createColumnHelper<Features, Certificate>();
 	const columns = useMemo(
 		() => [
@@ -59,14 +65,24 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 				cell: (info: any) => {
 					const r = info.getValue();
 					if (r.provider === "letsencrypt") {
+						const acmeServerId = r.meta?.acmeServerId;
+						const issuer = acmeServerId ? (
+							<span className="badge bg-purple-lt">
+								{acmeServerNames.get(acmeServerId) ?? (
+									<T id="acme-servers.unknown" data={{ id: acmeServerId }} />
+								)}
+							</span>
+						) : (
+							<T id="lets-encrypt" />
+						);
 						if (r.meta?.dnsChallenge && r.meta?.dnsProvider) {
 							return (
 								<>
-									<T id="lets-encrypt" /> &ndash; {r.meta?.dnsProvider}
+									{issuer} &ndash; {r.meta?.dnsProvider}
 								</>
 							);
 						}
-						return <T id="lets-encrypt" />;
+						return issuer;
 					}
 					if (r.provider === "other") {
 						return <T id="certificates.custom" />;
@@ -162,7 +178,7 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 				},
 			}),
 		],
-		[columnHelper, onDelete, onRenew, onDownload],
+		[columnHelper, onDelete, onRenew, onDownload, acmeServerNames],
 	);
 
 	const tableInstance = useTable({
@@ -180,39 +196,7 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 			<button type="button" className="btn dropdown-toggle btn-pink my-3" data-bs-toggle="dropdown">
 				<T id="object.add" tData={{ object: "certificate" }} />
 			</button>
-			<div className="dropdown-menu">
-				<a
-					className="dropdown-item"
-					href="#"
-					onClick={(e) => {
-						e.preventDefault();
-						showHTTPCertificateModal();
-					}}
-				>
-					<T id="lets-encrypt-via-http" />
-				</a>
-				<a
-					className="dropdown-item"
-					href="#"
-					onClick={(e) => {
-						e.preventDefault();
-						showDNSCertificateModal();
-					}}
-				>
-					<T id="lets-encrypt-via-dns" />
-				</a>
-				<div className="dropdown-divider" />
-				<a
-					className="dropdown-item"
-					href="#"
-					onClick={(e) => {
-						e.preventDefault();
-						showCustomCertificateModal();
-					}}
-				>
-					<T id="certificates.custom" />
-				</a>
-			</div>
+			<AddCertificateMenu />
 		</div>
 	);
 

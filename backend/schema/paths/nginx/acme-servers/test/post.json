@@ -1,0 +1,92 @@
+{
+	"operationId": "testAcmeServer",
+	"summary": "Test a custom ACME server directory",
+	"tags": ["acme-servers"],
+	"security": [
+		{
+			"bearerAuth": ["admin"]
+		}
+	],
+	"requestBody": {
+		"description": "Directory to test. With id and without ca_bundle, the stored bundle of that server is used.",
+		"required": true,
+		"content": {
+			"application/json": {
+				"schema": {
+					"type": "object",
+					"additionalProperties": false,
+					"required": ["directory_url"],
+					"properties": {
+						"directory_url": {
+							"$ref": "../../../../components/acme-server-object.json#/properties/directory_url"
+						},
+						"ca_bundle": {
+							"$ref": "../../../../components/acme-server-object.json#/properties/ca_bundle"
+						},
+						"id": {
+							"type": "integer",
+							"minimum": 1
+						}
+					}
+				},
+				"example": {
+					"directory_url": "https://ca.example.com/acme/directory"
+				}
+			}
+		}
+	},
+	"responses": {
+		"200": {
+			"description": "200 response",
+			"content": {
+				"application/json": {
+					"examples": {
+						"default": {
+							"value": {
+								"ok": true,
+								"external_account_required": true,
+								"endpoints": {
+									"newAccount": true,
+									"newNonce": true,
+									"newOrder": true
+								}
+							}
+						}
+					},
+					"schema": {
+						"type": "object",
+						"additionalProperties": false,
+						"required": ["ok", "external_account_required", "endpoints"],
+						"properties": {
+							"ok": {
+								"type": "boolean"
+							},
+							"external_account_required": {
+								"type": ["boolean", "null"]
+							},
+							"endpoints": {
+								"type": "object",
+								"additionalProperties": false,
+								"required": ["newAccount", "newNonce", "newOrder"],
+								"properties": {
+									"newAccount": {
+										"type": "boolean"
+									},
+									"newNonce": {
+										"type": "boolean"
+									},
+									"newOrder": {
+										"type": "boolean"
+									}
+								}
+							},
+							"error": {
+								"type": "string"
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

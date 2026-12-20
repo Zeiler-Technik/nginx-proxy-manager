@@ -1,0 +1,56 @@
+{
+	"type": "object",
+	"description": "Custom ACME server object",
+	"required": ["id", "created_on", "modified_on", "name", "directory_url", "eab_kid", "has_eab_hmac_key", "ca_bundle", "certificate_count"],
+	"additionalProperties": false,
+	"properties": {
+		"id": {
+			"$ref": "../common.json#/properties/id"
+		},
+		"created_on": {
+			"$ref": "../common.json#/properties/created_on"
+		},
+		"modified_on": {
+			"$ref": "../common.json#/properties/modified_on"
+		},
+		"name": {
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 100,
+			"description": "Display name, shown in the Add Certificate menu and as the issuer",
+			"example": "Internal PKI"
+		},
+		"directory_url": {
+			"type": "string",
+			"minLength": 9,
+			"maxLength": 255,
+			"pattern": "^https://",
+			"description": "ACME v2 directory URL",
+			"example": "https://ca.example.com/acme/directory"
+		},
+		"eab_kid": {
+			"type": ["string", "null"],
+			"maxLength": 255,
+			"description": "External Account Binding key ID",
+			"example": "kid_123"
+		},
+		"has_eab_hmac_key": {
+			"type": "boolean",
+			"readOnly": true,
+			"description": "Whether an EAB HMAC key is stored. The key itself is never returned.",
+			"example": true
+		},
+		"ca_bundle": {
+			"type": ["string", "null"],
+			"description": "PEM root certificate(s) trusted when talking to this server",
+			"example": null
+		},
+		"certificate_count": {
+			"type": "integer",
+			"minimum": 0,
+			"readOnly": true,
+			"description": "Certificates issued through this server",
+			"example": 2
+		}
+	}
+}
