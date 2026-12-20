@@ -18,6 +18,8 @@ import internalAuditLog from "./audit-log.js";
 
 const TEST_TIMEOUT_MS = 10000;
 const MAX_DIRECTORY_BYTES = 256 * 1024;
+// RFC 8555 section 6.1: ACME clients must send a User-Agent header
+const USER_AGENT = `nginx-proxy-manager/${process.env.NPM_BUILD_VERSION || "dev"}`;
 
 /**
  * Validates and normalises the writable fields of a payload. Mutates and returns it.
@@ -329,14 +331,34 @@ const internalAcmeServer = {
 	 */
 	fetchDirectory: (url, caBundle) => {
 		return new Promise((resolve, reject) => {
-			const options = { timeout: TEST_TIMEOUT_MS, headers: { Accept: "application/json" } };
+			const options = {
+				timeout: TEST_TIMEOUT_MS,
+				headers: { Accept: "application/json", "User-Agent": USER_AGENT },
+			};
 			if (caBundle) {
 				options.ca = caBundle;
 			}
 			const req = https.get(url, options, (res) => {
 				if (res.statusCode !== 200) {
-					res.resume();
-					reject(new Error(`The server answered with HTTP ${res.statusCode}`));
+					let errBody = "";
+					res.setEncoding("utf8");
+					res.on("data", (chunk) => {
+						if (errBody.length < 4096) {
+							errBody += chunk;
+						}
+					});
+					res.on("end", () => {
+						let detail = "";
+						try {
+							const problem = JSON.parse(errBody);
+							if (typeof problem?.detail === "string") {
+								detail = `: ${problem.detail.slice(0, 300)}`;
+							}
+						} catch {
+							// not an ACME problem document
+						}
+						reject(new Error(`The server answered with HTTP ${res.statusCode}${detail}`));
+					});
 					return;
 				}
 				let body = "";
