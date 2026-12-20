@@ -1,0 +1,100 @@
+# CI for the Zeiler-Technik build of Nginx Proxy Manager (custom ACME servers).
+# Also called by zeiler-release.yml to test and build a release image.
+name: Zeiler CI
+
+on:
+  push:
+    branches: [zeiler, "feat/**", "release/**"]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to test and build
+        type: string
+        required: true
+      version:
+        description: Version baked into the image
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  BUILD_IMAGE: nginxproxymanager/nginx-full:certbot-node
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    container: nginxproxymanager/nginx-full:certbot-node
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - run: yarn install --frozen-lockfile
+      - run: yarn lint .
+      - run: node --test test/*.test.js
+
+  frontend:
+    runs-on: ubuntu-latest
+    container: nginxproxymanager/nginx-full:certbot-node
+    env:
+      CI: "true"
+      NODE_OPTIONS: --openssl-legacy-provider
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - run: yarn install --frozen-lockfile
+      - run: yarn lint
+      - run: yarn locale-compile
+      - run: yarn vitest run --no-color
+      - run: yarn build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          retention-days: 3
+
+  image-e2e:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+      - name: Build image (linux/amd64)
+        run: |
+          docker build --pull \
+            -f docker/Dockerfile \
+            -t npm-acme:ci \
+            --build-arg TARGETPLATFORM=linux/amd64 \
+            --build-arg BUILDPLATFORM=linux/amd64 \
+            --build-arg BUILD_VERSION="${{ inputs.version || 'ci' }}" \
+            --build-arg BUILD_COMMIT="$(git rev-parse --short HEAD)" \
+            --build-arg BUILD_DATE="$(date '+%Y-%m-%d %T %Z')" \
+            .
+      - name: Host header smoke test (upstream)
+        run: python3 test/host-header-smoke.py npm-acme:ci
+      - name: Custom ACME server end-to-end test
+        run: bash test/zeiler-acme-e2e/run.sh npm-acme:ci
+      - name: Save image
+        if: ${{ inputs.version != '' }}
+        run: docker save npm-acme:ci | gzip > npm-acme.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.version != '' }}
+        with:
+          name: npm-acme-image
+          path: npm-acme.tar.gz
+          retention-days: 3
