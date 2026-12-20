@@ -136,6 +136,13 @@ expect_code 200
 jq -e --argjson id "$SERVER_ID" '.meta.acme_server_id == $id and (.meta.letsencrypt_certificate.issuer | test("Pebble"))' \
 	<<<"$BODY" >/dev/null || fail "host certificate not from the ACME server: $BODY"
 
+step "Host list shows the ACME server of the host's certificate"
+api GET "/nginx/proxy-hosts?expand=certificate"
+expect_code 200
+jq -e --argjson id "$SERVER_ID" --argjson cid "$HOST_CERT_ID" \
+	'.[] | select(.certificate_id == $cid) | .certificate.meta == {acme_server_id: $id}' <<<"$BODY" >/dev/null ||
+	fail "host list must expose only acme_server_id in certificate meta: $BODY"
+
 step "Checking that nginx serves the issued certificate"
 SERVED_ISSUER=""
 for _ in $(seq 1 15); do

@@ -220,7 +220,21 @@ const takeAcmeServerId = (data) => {
 	return Number.isInteger(id) && id > 0 ? id : null;
 };
 
+/**
+ * Certificate meta as exposed through host API responses: everything is dropped
+ * (credentials, keys) except the non-sensitive ACME server reference, so host
+ * lists can show which CA issued the certificate.
+ *
+ * @param   {Object}  meta
+ * @returns {Object}
+ */
+const hostCertificateMeta = (meta) => {
+	const id = Number(meta?.acme_server_id);
+	return Number.isInteger(id) && id > 0 ? { acme_server_id: id } : {};
+};
+
 export {
+	hostCertificateMeta,
 	ACME_SERVER_CA_DIR,
 	buildAcmeTarget,
 	caBundlePath,
