@@ -60,7 +60,9 @@ cat >"$WORK/pebble-config.json" <<EOF
     "ocspResponderURL": "",
     "externalAccountBindingRequired": true,
     "externalAccountMACKeys": { "${EAB_KID}": "${EAB_HMAC}" },
-    "certificateValidityPeriod": ${VALIDITY}
+    "profiles": {
+      "default": { "description": "30 day certificates", "validityPeriod": ${VALIDITY} }
+    }
   }
 }
 EOF
