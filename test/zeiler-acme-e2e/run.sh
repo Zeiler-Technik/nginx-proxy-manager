@@ -126,7 +126,7 @@ LIFETIME="$(jq '.meta.letsencrypt_certificate.dates.to - .meta.letsencrypt_certi
 step "Creating a proxy host that requests a new certificate from the ACME server"
 api POST /nginx/proxy-hosts "$(jq -n --argjson id "$SERVER_ID" \
 	'{domain_names: ["host.e2e.test"], forward_scheme: "http", forward_host: "127.0.0.1", forward_port: 81,
-	  certificate_id: "new", ssl_forced: false, hsts_enabled: true, meta: {acme_server_id: $id, dns_challenge: false}}')"
+	  certificate_id: "new", ssl_forced: true, hsts_enabled: true, meta: {acme_server_id: $id, dns_challenge: false}}')"
 expect_code 201
 HOST_CERT_ID="$(jq -r .certificate_id <<<"$BODY")"
 [ "$HOST_CERT_ID" -gt 0 ] 2>/dev/null || fail "proxy host has no certificate: $BODY"
